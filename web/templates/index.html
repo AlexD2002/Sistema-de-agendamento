@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STUDIO VITAL | Andreia Vital Estética Facial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0"></div>
+
+  <div id="client-view" class="flex flex-col min-h-screen">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#DDD9D0]">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <button onclick="goToClientHome()" class="text-left leading-none">
+          <span class="font-serif-display text-2xl font-semibold text-[#181A1D] block">STUDIO <span class="italic text-[#9A7B4F]">VITAL</span></span>
+          <span class="text-[9px] uppercase tracking-[0.18em] text-[#5F6368]">Andreia Vital Estética Facial</span>
+        </button>
+        <div id="client-header-actions" class="flex items-center gap-2"></div>
+      </div>
+    </header>
+
+    <div id="wizard-progress-bar" class="bg-white border-b border-[#DDD9D0]">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3 grid grid-cols-4 gap-2 text-[11px] font-semibold">
+        <button onclick="jumpToStep(1)" id="prog-1" class="text-left"><span class="h-1.5 block rounded-full bg-[#181A1D] mb-1"></span><span>1. Serviços</span></button>
+        <button onclick="jumpToStep(2)" id="prog-2" class="text-left"><span class="h-1.5 block rounded-full bg-[#DDD9D0] mb-1"></span><span>2. Data & Hora</span></button>
+        <button onclick="jumpToStep(3)" id="prog-3" class="text-left"><span class="h-1.5 block rounded-full bg-[#DDD9D0] mb-1"></span><span>3. Entrar</span></button>
+        <button onclick="jumpToStep(4)" id="prog-4" class="text-left"><span class="h-1.5 block rounded-full bg-[#DDD9D0] mb-1"></span><span>4. Confirmar</span></button>
+      </div>
+    </div>
+
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 pb-32">
+      <section id="wizard-step-1" class="animate-step">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9A7B4F]">Passo 1 de 4</p>
+        <h1 class="font-serif-display text-3xl sm:text-4xl font-semibold mt-0.5 mb-4">Escolha os serviços</h1>
+        <div class="flex gap-2 overflow-x-auto pb-2 mb-4" id="cat-filters">
+          <button data-cat="todos" class="cat-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#181A1D] text-white">Todos</button>
+          <button data-cat="sobrancelhas" class="cat-btn px-4 py-2 rounded-full text-xs font-medium bg-white border border-[#DDD9D0] text-[#5F6368]">Sobrancelhas</button>
+          <button data-cat="epilacao" class="cat-btn px-4 py-2 rounded-full text-xs font-medium bg-white border border-[#DDD9D0] text-[#5F6368]">Epilação</button>
+          <button data-cat="facial" class="cat-btn px-4 py-2 rounded-full text-xs font-medium bg-white border border-[#DDD9D0] text-[#5F6368]">Facial</button>
+        </div>
+        <div id="services-list" class="space-y-2.5"></div>
+      </section>
+
+      <section id="wizard-step-2" class="hidden animate-step">
+        <div class="mb-4 p-3.5 rounded-2xl bg-[#EFECE6] border border-[#DDD9D0] flex items-center justify-between gap-3">
+          <p id="step2-summary-text" class="text-xs font-semibold truncate">—</p>
+          <span id="step2-summary-price" class="font-serif-display text-xl font-bold">R$ 0,00</span>
+        </div>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9A7B4F]">Passo 2 de 4</p>
+        <h1 class="font-serif-display text-3xl sm:text-4xl font-semibold mt-0.5 mb-4">Escolha a data e horário</h1>
+        <div class="bg-white rounded-3xl border border-[#DDD9D0] p-5 space-y-5">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="quickSelectDate(0)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#DDD9D0] bg-[#F6F5F2]">Hoje</button>
+            <button type="button" onclick="quickSelectDate(1)" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#DDD9D0] bg-[#F6F5F2]">Amanhã</button>
+            <input type="date" id="wizard-date" class="flex-1 min-w-[160px] px-4 py-2 rounded-xl bg-[#F6F5F2] border border-[#DDD9D0] text-xs font-semibold" />
+          </div>
+          <div id="times-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2.5"></div>
+        </div>
+      </section>
+
+      <section id="wizard-step-3" class="hidden animate-step">
+        <div class="mb-4 p-4 rounded-2xl bg-[#EFECE6] border border-[#DDD9D0] flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p id="step3-summary-text" class="text-xs font-semibold truncate">—</p>
+            <p id="step3-summary-dt" class="text-[11px] text-[#5F6368]">—</p>
+          </div>
+          <span id="step3-summary-price" class="font-serif-display text-2xl font-bold">R$ 0,00</span>
+        </div>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9A7B4F]">Passo 3 de 4</p>
+        <h1 class="font-serif-display text-3xl sm:text-4xl font-semibold mt-0.5 mb-4">Identifique-se</h1>
+
+        <div id="step3-logged-card" class="hidden bg-white rounded-3xl border border-[#DDD9D0] p-5 flex items-center justify-between gap-3">
+          <div>
+            <p id="logged-name" class="text-sm font-semibold">—</p>
+            <p id="logged-contact" class="text-xs text-[#5F6368]">—</p>
+          </div>
+          <button type="button" onclick="logoutClient(false)" class="px-3.5 py-2 rounded-xl border border-[#DDD9D0] text-xs font-semibold">Trocar conta</button>
+        </div>
+
+        <div id="step3-auth-card" class="bg-white rounded-3xl border border-[#DDD9D0] p-5 space-y-4">
+          <button type="button" onclick="openGoogleModal()" class="w-full py-3 rounded-2xl border border-[#DDD9D0] bg-white hover:bg-[#F6F5F2] text-sm font-semibold">Continuar com Google</button>
+          <div class="grid grid-cols-2 p-1 rounded-2xl bg-[#F6F5F2] text-xs font-semibold">
+            <button type="button" id="w-tab-login" onclick="setStep3AuthTab('login')" class="py-2 rounded-xl bg-white shadow-sm">Entrar</button>
+            <button type="button" id="w-tab-register" onclick="setStep3AuthTab('register')" class="py-2 rounded-xl text-[#5F6368]">Cadastrar</button>
+          </div>
+          <form id="w-form-login" class="space-y-3">
+            <input type="text" id="w-login-id" required placeholder="WhatsApp ou E-mail" class="w-full px-4 py-3 rounded-2xl bg-[#F6F5F2] border border-[#DDD9D0] text-sm" />
+            <input type="password" id="w-login-pass" required placeholder="Senha" class="w-full px-4 py-3 rounded-2xl bg-[#F6F5F2] border border-[#DDD9D0] text-sm" />
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#181A1D] text-white text-sm font-semibold">Entrar e Continuar</button>
+          </form>
+          <form id="w-form-register" class="hidden space-y-3">
+            <input type="text" id="w-reg-name" required placeholder="Nome completo" class="w-full px-4 py-2.5 rounded-2xl bg-[#F6F5F2] border border-[#DDD9D0] text-sm" />
+            <input type="tel" id="w-reg-phone" required placeholder="(81) 9 0000-0000" class="w-full px-4 py-2.5 rounded-2xl bg-[#F6F5F2] border border-[#DDD9D0] text-sm" />
+            <input type="email" id="w-reg-email" required placeholder="seu@email.com" class="w-full px-4 py-2.5 rounded-2xl bg-[#F6F5F2] border border-[#DDD9D0] text-sm" />
+            <input type="password" id="w-reg-pass" required minlength="6" placeholder="Criar senha (mín. 6)" class="w-full px-4 py-2.5 rounded-2xl bg-[#F6F5F2] border border-[#DDD9D0] text-sm" />
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#181A1D] text-white text-sm font-semibold">Criar Conta e Continuar</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="wizard-step-4" class="hidden animate-step">
+        <div id="step4-review" class="bg-white rounded-3xl border border-[#DDD9D0] p-6 space-y-4">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9A7B4F]">Passo 4 de 4</p>
+          <h1 class="font-serif-display text-3xl font-semibold">Confirme seu horário</h1>
+          <div id="rev-services" class="space-y-1.5 text-sm border-b border-[#DDD9D0] pb-3"></div>
+          <div class="grid grid-cols-2 gap-3 text-sm border-b border-[#DDD9D0] pb-3">
+            <div><span class="text-xs text-[#5F6368] block">Data</span><strong id="rev-date">—</strong></div>
+            <div><span class="text-xs text-[#5F6368] block">Horário</span><strong id="rev-time">—</strong></div>
+          </div>
+          <div class="text-sm border-b border-[#DDD9D0] pb-3">
+            <strong id="rev-user" class="block">—</strong>
+            <span id="rev-phone" class="text-xs text-[#5F6368]">—</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <span class="text-sm text-[#5F6368]">Total</span>
+            <span id="rev-total" class="font-serif-display text-3xl font-bold">R$ 0,00</span>
+          </div>
+          <button type="button" onclick="finalizeBooking()" class="w-full py-4 rounded-2xl bg-[#181A1D] text-white text-sm font-semibold">Confirmar Agendamento</button>
+        </div>
+
+        <div id="step4-success" class="hidden bg-white rounded-3xl border border-[#DDD9D0] p-7 text-center space-y-4">
+          <h2 class="font-serif-display text-3xl font-semibold">Agendamento confirmado</h2>
+          <p class="text-xs text-[#5F6368]">Código: <strong id="suc-code">—</strong></p>
+          <div id="suc-details" class="p-4 rounded-2xl bg-[#F6F5F2] text-left text-sm space-y-1"></div>
+          <p class="p-3 rounded-2xl bg-[#F3EFE8] text-xs text-left">Lembrete de 1h antes programado na fila do estúdio (disparo 100% automático exige servidor/API).</p>
+          <a id="suc-wa-link" href="#" target="_blank" rel="noopener" class="block w-full py-3.5 rounded-2xl bg-[#25D366] text-white text-sm font-semibold">Avisar no WhatsApp (81) 9 9676-3595</a>
+          <button type="button" onclick="openMyAppointments()" class="w-full py-3 rounded-2xl border border-[#DDD9D0] text-xs font-semibold">Ver meus agendamentos</button>
+        </div>
+      </section>
+
+      <section id="client-my-appts" class="hidden animate-step">
+        <div class="flex items-center justify-between mb-4">
+          <h1 class="font-serif-display text-3xl font-semibold">Meus Agendamentos</h1>
+          <button onclick="goToClientHome()" class="px-4 py-2 rounded-full bg-[#181A1D] text-white text-xs font-semibold">Novo</button>
+        </div>
+        <div id="my-appts-list" class="space-y-3"></div>
+      </section>
+    </main>
+
+    <div id="wizard-footer-bar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 border-t border-[#DDD9D0]">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+        <div id="footer-left"></div>
+        <button id="footer-next-btn" onclick="handleNextStep()" class="px-5 py-3 rounded-2xl bg-[#181A1D] text-white text-xs sm:text-sm font-semibold">Escolher horário →</button>
+      </div>
+    </div>
+
+    <footer class="border-t border-[#DDD9D0] bg-white mb-20">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between text-xs text-[#5F6368]">
+        <span><strong>STUDIO VITAL</strong> • (81) 9 9676-3595</span>
+        <button onclick="openAdminLoginModal()" class="underline">Área Profissional</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="admin-view" class="hidden min-h-screen lg:flex">
+    <aside class="lg:w-64 bg-white border-b lg:border-r border-[#DDD9D0] p-4 flex flex-col gap-2">
+      <div class="pb-3 border-b border-[#DDD9D0]">
+        <span class="font-serif-display text-2xl font-semibold block">STUDIO <span class="italic text-[#9A7B4F]">VITAL</span></span>
+        <span class="text-[10px] uppercase tracking-[0.2em] text-[#9A7B4F] font-semibold">Painel Profissional</span>
+      </div>
+      <nav class="flex lg:flex-col gap-1 overflow-x-auto">
+        <button data-admin-tab="agenda" class="admin-nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#181A1D] text-white text-left">Agenda</button>
+        <button data-admin-tab="lembretes" class="admin-nav-btn px-4 py-2.5 rounded-xl text-sm text-[#5F6368] text-left">Lembretes (1h)</button>
+        <button data-admin-tab="clientes" class="admin-nav-btn px-4 py-2.5 rounded-xl text-sm text-[#5F6368] text-left">Clientes</button>
+        <button data-admin-tab="servicos" class="admin-nav-btn px-4 py-2.5 rounded-xl text-sm text-[#5F6368] text-left">Serviços</button>
+        <button data-admin-tab="bloqueios" class="admin-nav-btn px-4 py-2.5 rounded-xl text-sm text-[#5F6368] text-left">Bloqueios</button>
+      </nav>
+      <div class="mt-auto pt-3 border-t border-[#DDD9D0] flex lg:flex-col gap-2">
+        <button onclick="exitAdminToClient()" class="px-3 py-2 rounded-xl border border-[#DDD9D0] text-xs font-semibold">Ver Site</button>
+        <button onclick="logoutAdmin()" class="px-3 py-2 rounded-xl text-red-700 text-xs font-semibold">Sair</button>
+      </div>
+    </aside>
+
+    <main class="flex-1 p-5 sm:p-8 space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-[#DDD9D0] p-5"><span class="text-xs text-[#5F6368]">Hoje</span><p id="kpi-today" class="font-serif-display text-3xl font-bold">0</p></div>
+        <div class="bg-white rounded-2xl border border-[#DDD9D0] p-5"><span class="text-xs text-[#5F6368]">Confirmados</span><p id="kpi-pending" class="font-serif-display text-3xl font-bold">0</p></div>
+        <div class="bg-white rounded-2xl border border-[#DDD9D0] p-5"><span class="text-xs text-[#5F6368]">Previsto</span><p id="kpi-revenue" class="font-serif-display text-3xl font-bold text-[#9A7B4F]">R$ 0,00</p></div>
+      </div>
+
+      <section id="admin-tab-agenda" class="bg-white rounded-3xl border border-[#DDD9D0] overflow-hidden min-h-[260px]">
+        <div class="p-4 border-b border-[#DDD9D0] flex flex-wrap gap-2 justify-between items-center">
+          <h2 class="font-serif-display text-2xl font-semibold">Agenda</h2>
+          <div class="flex flex-wrap gap-2">
+            <input type="text" id="admin-search" placeholder="Buscar..." class="px-3 py-2 rounded-xl bg-[#F6F5F2] border border-[#DDD9D0] text-xs" />
+            <input type="date" id="admin-filter-date" class="px-3 py-2 rounded-xl bg-[#F6F5F2] border border-[#DDD9D0] text-xs" />
+            <select id="admin-filter-status" class="px-3 py-2 rounded-xl bg-[#F6F5F2] border border-[#DDD9D0] text-xs">
+              <option value="todos">Todos</option>
+              <option value="Confirmado">Confirmado</option>
+              <option value="Concluído">Concluído</option>
+              <option value="Cancelado">Cancelado</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-[#F6F5F2] text-xs text-[#5F6368]"><tr><th class="p-3">Data/Hora</th><th class="p-3">Cliente</th><th class="p-3">Serviços</th><th class="p-3">Total</th><th class="p-3">Status</th><th class="p-3 text-right">Ações</th></tr></thead>
+            <tbody id="admin-appts-tbody" class="divide-y divide-[#DDD9D0]">
+              <tr><td colspan="6" class="p-4 text-xs text-[#5F6368]">Carregando agenda...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="admin-tab-lembretes" class="hidden bg-white rounded-3xl border border-[#DDD9D0] overflow-hidden">
+        <div class="p-4 border-b border-[#DDD9D0] flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h2 class="font-serif-display text-2xl font-semibold">Lembretes (1h)</h2>
+            <p class="text-xs text-[#5F6368]">Disparo assistido por WhatsApp ou automático via API.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="runRemindersApi()" class="px-3.5 py-2 rounded-xl bg-[#181A1D] text-white text-xs font-semibold">Executar janela 1h</button>
+            <label class="text-xs bg-[#F6F5F2] px-3 py-2 rounded-xl border border-[#DDD9D0]"><input type="checkbox" id="reminder-show-all" /> Todos</label>
+          </div>
+        </div>
+        <div id="admin-reminders-list" class="divide-y divide-[#DDD9D0]"></div>
+      </section>
+
+      <section id="admin-tab-clientes" class="hidden bg-white rounded-3xl border border-[#DDD9D0] overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-[#F6F5F2] text-xs text-[#5F6368]"><tr><th class="p-3">Nome</th><th class="p-3">WhatsApp</th><th class="p-3">E-mail</th><th class="p-3">Agend.</th><th class="p-3 text-right">Total</th></tr></thead>
+          <tbody id="admin-clients-tbody" class="divide-y divide-[#DDD9D0]"></tbody>
+        </table>
+      </section>
+
+      <section id="admin-tab-servicos" class="hidden bg-white rounded-3xl border border-[#DDD9D0] overflow-hidden">
+        <div class="p-4 border-b border-[#DDD9D0]">
+          <h2 class="font-serif-display text-2xl font-semibold">Serviços & Preços</h2>
+        </div>
+        <div id="admin-services-list" class="divide-y divide-[#DDD9D0]"></div>
+      </section>
+
+      <section id="admin-tab-bloqueios" class="hidden bg-white rounded-3xl border border-[#DDD9D0] p-6 max-w-xl space-y-4">
+        <h2 class="font-serif-display text-2xl font-semibold">Bloqueios</h2>
+        <input type="date" id="admin-block-date" class="px-4 py-2 rounded-xl bg-[#F6F5F2] border border-[#DDD9D0] text-sm" />
+        <div id="admin-block-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="google-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 space-y-4">
+      <div class="flex justify-between items-center"><strong class="text-sm">Conta Google</strong><button onclick="closeGoogleModal()">✕</button></div>
+      <form id="google-form" class="space-y-3">
+        <input type="tel" id="google-phone" required placeholder="(81) 9 0000-0000" class="w-full px-4 py-3 rounded-2xl bg-[#F6F5F2] border border-[#DDD9D0] text-sm" />
+        <button type="submit" class="w-full py-3 rounded-2xl bg-[#181A1D] text-white text-sm font-semibold">Continuar como Mariana</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 space-y-4">
+      <div class="flex justify-between items-center"><strong class="font-serif-display text-2xl">Área Profissional</strong><button onclick="closeAdminLoginModal()">✕</button></div>
+      <form id="admin-login-form" class="space-y-3">
+        <input type="email" id="admin-email" required placeholder="admin@studiovital.com" class="w-full px-4 py-3 rounded-2xl bg-[#F6F5F2] border border-[#DDD9D0] text-sm" />
+        <input type="password" id="admin-pass" required placeholder="Senha" class="w-full px-4 py-3 rounded-2xl bg-[#F6F5F2] border border-[#DDD9D0] text-sm" />
+        <button type="submit" class="w-full py-3 rounded-2xl bg-[#9A7B4F] text-white text-sm font-semibold">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
