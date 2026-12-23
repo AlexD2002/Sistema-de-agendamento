@@ -34,3 +34,29 @@ CREATE TABLE IF NOT EXISTS blocked_slots (
     time TEXT NOT NULL,
     UNIQUE(date, time)
 );
+
+-- Um horário só pode ter UM agendamento ativo. Antes a checagem era só no Python
+-- (verifica e depois insere), e duas pessoas clicando juntas reservavam o mesmo horário.
+DO $$
+BEGIN
+    CREATE UNIQUE INDEX IF NOT EXISTS appointments_active_slot_uniq
+        ON appointments (date, time) WHERE status <> 'Cancelado';
+EXCEPTION WHEN unique_violation THEN
+    RAISE WARNING 'Há agendamentos ativos duplicados no mesmo horário; o índice único não foi criado. Cancele os duplicados e reinicie o app.';
+END $$;
+
+CREATE INDEX IF NOT EXISTS appointments_user_idx ON appointments (user_id);
+CREATE INDEX IF NOT EXISTS users_phone_digits_idx ON users ((regexp_replace(phone, '\D', '', 'g')));
+
+-- Verificação em duas etapas (Google Authenticator / TOTP).
+-- principal = 'admin' (painel profissional) ou 'user:<id>' (cliente).
+CREATE TABLE IF NOT EXISTS mfa_totp (
+    principal TEXT PRIMARY KEY,
+    secret TEXT NOT NULL,
+    enabled BOOLEAN NOT NULL DEFAULT FALSE,
+    last_used_step BIGINT NULL,
+    failed_attempts INT NOT NULL DEFAULT 0,
+    locked_until TIMESTAMPTZ NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    enabled_at TIMESTAMPTZ NULL
+);

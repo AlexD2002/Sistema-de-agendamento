@@ -5,6 +5,7 @@ import urllib.request
 from datetime import datetime
 from database.connection import get_db
 from backend.models.auth_helpers import only_digits
+from backend.services.schedule import now_local, studio_tz
 
 
 def send_whatsapp_cloud_api(to_phone: str, message: str) -> bool:
@@ -35,7 +36,7 @@ def send_whatsapp_cloud_api(to_phone: str, message: str) -> bool:
 
 
 def run_one_hour_reminders() -> dict:
-    now = datetime.now()
+    now = now_local()  # fuso do estúdio; datetime.now() no servidor UTC nunca caía na janela
     conn = get_db()
     sent_ids, eligible = [], []
     try:
@@ -49,7 +50,7 @@ def run_one_hour_reminders() -> dict:
             for r in rows:
                 try:
                     dt = datetime.strptime(
-                        f"{r['date']} {r['time']}", "%Y-%m-%d %H:%M")
+                        f"{r['date']} {r['time']}", "%Y-%m-%d %H:%M").replace(tzinfo=studio_tz())
                 except ValueError:
                     continue
                 diff_min = (dt - now).total_seconds() / 60.0

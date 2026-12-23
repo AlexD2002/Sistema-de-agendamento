@@ -1,3 +1,5 @@
+-- Serviços iniciais. DO NOTHING: o app roda este arquivo a cada inicialização e,
+-- antes, o DO UPDATE desfazia toda edição de nome/preço feita no painel.
 INSERT INTO services (id, name, price, category, active) VALUES
     ('s1', 'Design personalizado', 50.00, 'sobrancelhas', TRUE),
     ('s2', 'Design personalizado + buço', 55.00, 'sobrancelhas', TRUE),
@@ -11,9 +13,4 @@ INSERT INTO services (id, name, price, category, active) VALUES
     ('s10', 'Epilação facial completa', 80.00, 'epilacao', TRUE),
     ('s11', 'Calm face spa', 60.00, 'facial', TRUE),
     ('s12', 'Hidra care facial', 60.00, 'facial', TRUE)
-ON CONFLICT (id) DO UPDATE SET
-    name = EXCLUDED.name,
-    price = EXCLUDED.price,
-    category = EXCLUDED.category,
-    active = TRUE;
-    
+ON CONFLICT (id) DO NOTHING;
